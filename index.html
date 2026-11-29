@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#130d2b">
+<title>GM STUDIO — RETRO ARCADE 10</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+:root{--ink:#160f2b;--panel:#241744;--pink:#ff4fa3;--cyan:#54f6e8;--yellow:#ffe66d;--white:#fff4d6;--muted:#b9a9d8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#100a20;color:var(--white);font-family:'VT323',monospace}
+body{background-image:linear-gradient(90deg,#ffffff06 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px);background-size:4px 4px}
+button,input{font:inherit}
+button{cursor:pointer;color:var(--ink);background:var(--yellow);border:0;border-bottom:5px solid #bd8f37;padding:13px 17px;font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.6;box-shadow:4px 4px 0 #090613}
+button:hover{transform:translate(-1px,-1px);filter:brightness(1.12)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #090613}
+header{text-align:center;padding:30px 14px 18px}
+.kicker{font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:2px;color:var(--cyan)}
+h1{font-family:'Press Start 2P',monospace;font-size:clamp(22px,5vw,43px);line-height:1.5;color:var(--yellow);text-shadow:4px 4px 0 #a32d83,7px 7px 0 #080512;margin:18px 0}
+header p{font-size:23px;color:var(--muted);margin:0}
+.shell{max-width:1180px;margin:auto;padding:0 16px 35px}
+.marquee{border-top:2px dashed var(--pink);border-bottom:2px dashed var(--pink);padding:10px;text-align:center;color:var(--cyan);font-size:22px;margin:12px 0 20px}
+.tools{display:flex;gap:12px;align-items:center;margin:15px 0;flex-wrap:wrap}
+#search{flex:1;min-width:190px;padding:13px;background:#1a1230;color:var(--white);border:2px solid #7153a5;outline:none;font-size:21px}
+#search:focus{border-color:var(--cyan)}
+#count{font-size:20px;color:var(--yellow)}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{position:relative;min-height:205px;background:linear-gradient(145deg,#302052,#1b1431);border:3px solid #7652a2;box-shadow:5px 5px 0 #080512;padding:15px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.card:before{content:"";position:absolute;inset:5px;border:1px dashed #ffffff22;pointer-events:none}
+.cardtop{display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-family:'Press Start 2P';font-size:8px}
+.emoji{font-size:39px;margin:10px 0 4px;filter:drop-shadow(3px 3px 0 #080512)}
+.card h2{font-family:'Press Start 2P';font-size:12px;line-height:1.8;color:var(--yellow);margin:3px 0 8px}
+.card p{font-size:19px;color:#c9bce3;margin:0 0 12px;line-height:1.2}
+.card button{width:100%;position:relative;z-index:1}
+footer{text-align:center;padding:25px 10px 35px;color:var(--cyan);font-size:18px;letter-spacing:2px}
+#gameview{position:fixed;inset:0;z-index:20;background:#090615;display:none;flex-direction:column}
+#topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:#211638;border-bottom:3px solid #7652a2;flex-wrap:wrap}
+#gameTitle{font-family:'Press Start 2P';font-size:clamp(9px,2vw,13px);color:var(--yellow)}
+#hud{font-size:22px;color:var(--cyan)}
+#arena{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#080b20}
+canvas{display:block;width:min(96vw,1000px);height:min(78vh,650px);max-height:100%;background:#090d23;border:3px solid #7652a2;image-rendering:pixelated;touch-action:none}
+#hint{position:absolute;top:10px;left:8px;right:8px;text-align:center;font-size:19px;color:#fff4d6;text-shadow:2px 2px #000;pointer-events:none}
+#mobileControls{display:flex;justify-content:center;gap:9px;padding:9px;background:#170f2a}
+#mobileControls button{min-width:72px;padding:9px;font-size:9px}
+.overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:#100a20f2}
+.hidden{display:none!important}
+.pixelbox{max-width:620px;width:100%;padding:clamp(17px,4vw,35px);background:#241744;border:4px solid var(--cyan);box-shadow:8px 8px 0 #070511, inset 0 0 0 4px #ffffff18}
+.bigicon{font-size:clamp(42px,8vw,72px);margin-bottom:12px}
+.overlay h2{font-family:'Press Start 2P';font-size:clamp(17px,4vw,29px);line-height:1.7;color:var(--yellow);text-shadow:3px 3px #a32d83;margin:8px 0 14px}
+.overlay p{font-size:24px;color:#d5c9ed;line-height:1.3;margin:8px 0 18px}
+.brandline{font-family:'Press Start 2P';font-size:clamp(8px,2vw,11px);line-height:2;color:var(--cyan);margin-top:15px}
+.loader{width:min(300px,80%);height:16px;border:3px solid var(--cyan);margin:18px auto;background:#0d0a1a}
+#loadfill{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--pink) 0 12px,var(--yellow) 12px 24px);transition:width .12s}
+#result{color:var(--cyan)!important}
+@media(max-width:600px){header{padding-top:22px}.card{min-height:190px}#topbar button{font-size:8px;padding:8px}#mobileControls{padding-bottom:max(9px,env(safe-area-inset-bottom))}canvas{width:98vw;height:68vh}}
+@media(min-width:850px){#mobileControls{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="kicker">INSERT COIN • GM STUDIO PRESENTS</div>
+ <h1>RETRO ARCADE<br>10 GIER</h1>
+ <p>Powrót do pikselowej klasyki. Wybierz wyzwanie!</p>
+</header>
+<div class="shell">
+ <div class="marquee">★ 10 RÓŻNYCH MECHANIK • 10 ŚWIATÓW • JEDEN ARCADE ★</div>
+ <div class="tools"><input id="search" placeholder="SZUKAJ GRY..." aria-label="Szukaj gry"><span id="count">10 GIER</span></div>
+ <main id="grid"></main>
+</div>
+<footer>STRONA STWORZONA PRZEZ GM STUDIO • ŻYCZYMY MIŁEJ ROZGRYWKI!</footer>
+
+<section id="gameview">
+ <div id="topbar">
+  <button id="back">◀ MENU</button><div id="gameTitle">GAME</div><div id="hud">WYNIK: 0</div><button id="pause">Ⅱ PAUZA</button>
+ </div>
+ <div id="arena">
+  <canvas id="screen" width="800" height="520"></canvas>
+  <div id="hint"></div>
+  <div id="loading" class="overlay"><div class="pixelbox">
+   <div class="bigicon" id="loadIcon">🕹️</div><div class="kicker">GM STUDIO CARTRIDGE SYSTEM</div>
+   <h2 id="loadTitle">LOADING...</h2><div class="loader"><div id="loadfill"></div></div>
+   <p>PRZYGOTOWYWANIE GRY...</p>
+   <div class="brandline">STRONA STWORZONA PRZEZ GM STUDIO<br>ŻYCZYMY MIŁEJ ROZGRYWKI!</div>
+  </div></div>
+  <div id="intro" class="overlay hidden"><div class="pixelbox">
+   <div class="bigicon" id="introIcon">🎮</div><div class="kicker">PLAYER 1 READY?</div><h2 id="introTitle">GAME</h2>
+   <p id="introDesc"></p><button id="start">▶ START GAME</button>
+   <div class="brandline">STRONA STWORZONA PRZEZ GM STUDIO<br>ŻYCZYMY MIŁEJ ROZGRYWKI!</div>
+  </div></div>
+  <div id="end" class="overlay hidden"><div class="pixelbox">
+   <div class="bigicon">🏆</div><h2 id="endTitle">GAME OVER</h2><p id="result"></p>
+   <button id="retry">↻ JESZCZE RAZ</button> <button id="endBack">MENU</button>
+   <div class="brandline">STRONA STWORZONA PRZEZ GM STUDIO<br>ŻYCZYMY MIŁEJ ROZGRYWKI!</div>
+  </div></div>
+  <div id="paused" class="overlay hidden"><div class="pixelbox"><h2>PAUZA</h2><p>Masz chwilę oddechu, graczu.</p><button id="resume">▶ WRACAMY</button><button id="quit">MENU GŁÓWNE</button></div></div>
+ </div>
+ <div id="mobileControls">
+  <button data-key="left">◀ LEWO</button><button data-key="action">AKCJA</button><button data-key="right">PRAWO ▶</button>
+ </div>
+</section>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('screen'),ctx=canvas.getContext('2d');
+const W=800,H=520;
+const games=[
+ {id:'space',name:'SPACE RUNNER',icon:'🚀',desc:'Steruj statkiem, zmieniaj pasy i unikaj asteroid w kosmicznym pędzie.',controls:'← → / A D lub przeciągnij palcem',goal:'Przetrwaj jak najdłużej i zbieraj dystans.'},
+ {id:'timber',name:'PIXEL LUMBERJACK',icon:'🪓',desc:'Drwal kontra drzewo! Rąb pień na zmianę i uciekaj przed gałęziami.',controls:'← → lub dotknij lewej/prawej strony',goal:'Zdobądź jak najwięcej cięć, zanim skończy się czas.'},
+ {id:'soccer',name:'PENALTY LEGENDS',icon:'⚽',desc:'Jedenastki! Ustaw kierunek i siłę, przechytrz bramkarza.',controls:'Kliknij / dotknij bramki, potem STRZAŁ',goal:'Strzel 5 goli w 7 próbach.'},
+ {id:'hockey',name:'ICE HOCKEY BLAST',icon:'🏒',desc:'Hokejowy pojedynek z bramkarzem. Przeciągnij celownik i oddaj strzał.',controls:'Przeciągnij celownik, kliknij STRZAŁ',goal:'Zdobądź 5 bramek, zanim skończą się krążki.'},
+ {id:'breakout',name:'BRICK BREAKER 88',icon:'🧱',desc:'Odbijaj piłkę paletką i rozbij wszystkie neonowe cegły.',controls:'← → / A D lub ruch myszką',goal:'Wyczyść planszę, nie gubiąc piłki.'},
+ {id:'snake',name:'NEON SNAKE',icon:'🐍',desc:'Klasyczny wąż w neonowym labiryncie. Jedz piksele i nie zderzaj się!',controls:'Strzałki / WASD',goal:'Zdobądź 15 punktów.'},
+ {id:'memory',name:'SYNTH MEMORY',icon:'🧠',desc:'Zapamiętaj świetlną sekwencję czterech retro przycisków.',controls:'Klikaj kolorowe pola w kolejności',goal:'Ukończ 8 poziomów.'},
+ {id:'fishing',name:'PIXEL FISHING',icon:'🎣',desc:'Zostań mistrzem łowienia. Zaciągnij żyłkę, gdy ryba jest w strefie!',controls:'SPACJA / kliknij ZACIĄGNIJ',goal:'Złów 7 ryb, uważaj na śmieci.'},
+ {id:'archery',name:'ARCADE ARCHER',icon:'🏹',desc:'Łucznictwo na czas. Trafiaj w ruchomą tarczę i celuj w dziesiątkę.',controls:'Kliknij / dotknij tarczy, aby strzelić',goal:'Zdobądź 50 punktów w 10 strzałach.'},
+ {id:'racer',name:'TURBO PIXEL RACE',icon:'🏎️',desc:'Wyścig uliczny! Zmieniaj pasy, omijaj auta i zbieraj paliwo.',controls:'← → / A D lub przyciski',goal:'Przetrwaj 45 sekund i zdobywaj punkty.'}
+];
+let current=null,state='menu',raf=0,last=0,score=0,best=0,frame=0,keys={},pointer={x:400,y:260,down:false},game={},loadTimer=0,pausedFrom='playing';
+let audio=null;
+function beep(f=440,d=.08,type='square',v=.035){try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function drawText(t,x,y,size=22,color='#fff4d6',align='center'){ctx.fillStyle=color;ctx.font=`bold ${size}px "VT323", monospace`;ctx.textAlign=align;ctx.fillText(t,x,y)}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function bg(c1='#10183a',c2='#080b20'){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalAlpha=.13;for(let x=0;x<W;x+=4)rect(x,0,1,H,'#fff');ctx.globalAlpha=1}
+function setScore(n){score=Math.max(0,Math.floor(n));$('hud').textContent='WYNIK: '+score}
+function cards(q=''){let list=games.filter(g=>(g.name+g.desc).toLowerCase().includes(q.toLowerCase()));$('grid').innerHTML='';list.forEach(g=>{let a=document.createElement('article');a.className='card';a.innerHTML=`<div class="cardtop"><span>CARTRIDGE ${String(games.indexOf(g)+1).padStart(2,'0')}</span><span>★ GM</span></div><div><div class="emoji">${g.icon}</div><h2></h2><p></p></div><button>INSERT COIN ▶</button>`;a.querySelector('h2').textContent=g.name;a.querySelector('p').textContent=g.desc;a.querySelector('button').onclick=()=>openGame(g);$('grid').appendChild(a)});$('count').textContent=list.length+' / 10 GIER'}
+$('search').addEventListener('input',e=>cards(e.target.value));cards();
+function show(id){$(id).classList.remove('hidden')}function hide(id){$(id).classList.add('hidden')}
+function openGame(g){current=g;state='loading';$('gameview').style.display='flex';$('gameTitle').textContent=g.name;$('loadTitle').textContent=g.name;$('loadIcon').textContent=g.icon;$('loadfill').style.width='0%';show('loading');hide('intro');hide('end');hide('paused');$('hint').textContent='';let p=0;clearInterval(loadTimer);loadTimer=setInterval(()=>{p+=12+Math.random()*18;$('loadfill').style.width=Math.min(100,p)+'%';if(p>=100){clearInterval(loadTimer);$('introIcon').textContent=g.icon;$('introTitle').textContent=g.name;$('introDesc').textContent=g.goal+' Sterowanie: '+g.controls+'.';hide('loading');show('intro');state='intro';drawMenuArt()}},100)}
+function drawMenuArt(){bg();drawText(current.icon,400,230,100);drawText('READY PLAYER ONE',400,330,38,'#54f6e8')}
+function reset(){score=0;frame=0;last=performance.now();keys={};pointer={x:400,y:260,down:false};game={};hide('intro');hide('end');hide('paused');state='playing';$('hint').textContent=current.controls;$('hud').textContent='WYNIK: 0';
+switch(current.id){
+case'space':game={lane:1,obs:[],stars:Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+1})),time:0};break;
+case'timber':game={side:0,wood:0,time:30,branches:Array.from({length:9},(_,i)=>({y:80+i*62,side:Math.random()<.5?-1:1})),flash:0};break;
+case'soccer':game={shots:7,goals:0,aim:400,keeper:400,phase:'aim',kick:0,ball:{x:400,y:435},particles:[]};break;
+case'hockey':game={pucks:8,goals:0,aim:400,keeper:400,phase:'aim',ball:{x:400,y:430},particles:[]};break;
+case'breakout':game={paddle:350,ball:{x:400,y:420,vx:190,vy:-240},bricks:[]};for(let r=0;r<5;r++)for(let c=0;c<10;c++)game.bricks.push({x:35+c*73,y:75+r*34,w:63,h:23,on:true,color:['#ff4fa3','#ffe66d','#54f6e8','#a77bff','#ff8754'][r]});break;
+case'snake':game={snake:[{x:10,y:10},{x:9,y:10},{x:8,y:10}],dir:{x:1,y:0},next:{x:1,y:0},food:{x:15,y:10},acc:0};break;
+case'memory':game={seq:[],idx:0,level:0,showing:true,flash:-1,flashUntil:0,wait:0,buttons:[]};memoryNext();break;
+case'fishing':game={fishX:400,zoneX:400,zoneW:100,bar:400,catch:0,miss:0,fishY:300,phase:'wait',timer:0};break;
+case'archery':game={shots:10,targetX:400,targetY:180,dir:1,arrows:[]};break;
+case'racer':game={lane:1,obs:[],time:45,road:0,stars:0};break;
+}
+setScore(0);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function endGame(msg,win=false){if(state!=='playing')return;state='over';$('endTitle').textContent=win?'LEVEL CLEAR!':'GAME OVER';$('result').textContent=msg+' • WYNIK: '+score;show('end');beep(win?880:110,.3,win?'square':'sawtooth')}
+function loop(t){if(state!=='playing')return;let dt=Math.min(.035,(t-last)/1000||0);last=t;frame++;update(dt);render();raf=requestAnimationFrame(loop)}
+function update(dt){let g=game;switch(current.id){
+case'space':
+g.time+=dt;g.stars.forEach(s=>{s.y+=s.s*120*dt;if(s.y>H){s.y=0;s.x=Math.random()*W}});if(keys.left)g.lane=Math.max(0,g.lane-1);if(keys.right)g.lane=Math.min(2,g.lane+1);keys.left=keys.right=false;
+if(Math.random()<dt*(1.1+score/400))g.obs.push({lane:Math.floor(Math.random()*3),y:-35,type:Math.random()<.18?'💠':'☄️'});
+g.obs.forEach(o=>o.y+=(190+score*1.1)*dt);g.obs=g.obs.filter(o=>o.y<H+40);let px= W*(.25+g.lane*.25);g.obs.forEach(o=>{if(o.lane===g.lane&&Math.abs(o.y-445)<28){if(o.type==='💠'){o.y=999;setScore(score+25);beep(800)}else endGame('Statek rozbił się w asteroidzie.')}});setScore(score+dt*12);if(state==='playing'&&g.time>60)endGame('Dotarłeś przez galaktykę!',true);break;
+case'timber':
+g.time-=dt;g.flash=Math.max(0,g.flash-dt);if(g.time<=0){endGame('Koniec zmiany w lesie!');break}if(keys.left||keys.right){let s=keys.left?-1:1;keys.left=keys.right=false;timberHit(s)}break;
+case'soccer':g.keeper=400+Math.sin(frame*.045)*130;if(g.phase==='flight'){g.kick+=dt;g.ball.x+=(g.aim-g.ball.x)*dt*2.7;g.ball.y-=260*dt;if(g.kick>.85){let save=Math.abs(g.aim-g.keeper)<65;g.shots--;if(!save){g.goals++;setScore(g.goals*100);beep(740)}else beep(160,.2);g.phase='result';g.kick=0;}}break;
+case'hockey':g.keeper=400+Math.sin(frame*.06)*160;if(g.phase==='flight'){g.kick+=dt;g.ball.x+=(g.aim-g.ball.x)*dt*3;g.ball.y-=330*dt;if(g.kick>.7){let save=Math.abs(g.aim-g.keeper)<54;g.pucks--;if(!save){g.goals++;setScore(g.goals*120);beep(820)}else beep(130,.2);g.phase='result';g.kick=0;}}break;
+case'breakout':
+if(keys.left)g.paddle-=430*dt;if(keys.right)g.paddle+=430*dt;g.paddle=Math.max(0,Math.min(650,g.paddle));g.ball.x+=g.ball.vx*dt;g.ball.y+=g.ball.vy*dt;if(g.ball.x<12||g.ball.x>788)g.ball.vx*=-1;if(g.ball.y<15)g.ball.vy*=-1;if(g.ball.y>475&&g.ball.y<495&&g.ball.x>g.paddle-10&&g.ball.x<g.paddle+160){g.ball.vy=-Math.abs(g.ball.vy);g.ball.vx+=(g.ball.x-(g.paddle+80))*.8;beep(330)}if(g.ball.y>535){endGame('Piłka uciekła poza ekran.');break}for(let b of g.bricks){if(b.on&&g.ball.x>b.x&&g.ball.x<b.x+b.w&&g.ball.y>b.y&&g.ball.y<b.y+b.h){b.on=false;g.ball.vy*=-1;setScore(score+10);beep(500);break}}if(g.bricks.every(b=>!b.on))endGame('Wszystkie cegły rozbite!',true);break;
+case'snake':
+g.acc+=dt;if(g.acc>.115){g.acc=0;g.dir=g.next;let h={x:g.snake[0].x+g.dir.x,y:g.snake[0].y+g.dir.y};if(h.x<0||h.x>=20||h.y<0||h.y>=13||g.snake.some(s=>s.x===h.x&&s.y===h.y)){endGame('Wąż uderzył w przeszkodę.');break}g.snake.unshift(h);if(h.x===g.food.x&&h.y===g.food.y){setScore(score+10);g.food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*13)};beep(650);if(score>=150)endGame('Wąż został mistrzem!',true)}else g.snake.pop()}break;
+case'memory':if(g.showing&&performance.now()>g.flashUntil){g.flash=-1;if(g.wait>0){g.wait--;if(g.wait===0)g.showing=false;else{g.flash=g.seq.length-g.wait;g.flashUntil=performance.now()+480}}}break;
+case'fishing':g.fishX=400+Math.sin(frame*.025)*245;g.zoneX=400+Math.sin(frame*.018+1)*220;if(g.phase==='reel'){g.timer+=dt;g.bar+=(g.zoneX-g.bar)*dt*2.8;if(Math.abs(g.bar-g.fishX)<g.zoneW*.45){g.catch+=dt;if(g.catch>1.3){setScore(score+100);g.catch=0;g.phase='wait';beep(760);g.fishX=rand(80,720)}}else g.catch=Math.max(0,g.catch-dt*.7);if(g.timer>5){g.phase='wait';g.catch=0;g.miss++}}break;
+case'archery':g.targetX=400+Math.sin(frame*.035)*260;g.targetY=170+Math.sin(frame*.052)*65;g.arrows.forEach(a=>{a.x+=(a.tx-a.x)*dt*5;a.y+=(a.ty-a.y)*dt*5;a.life-=dt});g.arrows=g.arrows.filter(a=>a.life>0);break;
+case'racer':
+g.time-=dt;g.road=(g.road+dt*280)%80;if(g.time<=0){endGame('Meta! Ukończyłeś wyścig.',true);break}if(keys.left){g.lane=Math.max(0,g.lane-1);keys.left=false}if(keys.right){g.lane=Math.min(2,g.lane+1);keys.right=false}if(Math.random()<dt*1.2)g.obs.push({lane:Math.floor(Math.random()*3),y:-55,kind:Math.random()<.18?'fuel':'car'});g.obs.forEach(o=>o.y+=dt*300);g.obs=g.obs.filter(o=>o.y<570);g.obs.forEach(o=>{if(o.lane===g.lane&&Math.abs(o.y-430)<45){if(o.kind==='fuel'){o.y=999;setScore(score+30);beep(800)}else endGame('Kolizja na trasie!')}});setScore(score+dt*10);break;
+}}
+function timberHit(side){let b=game.branches[0];if(b.side===side){endGame('Gałąź trafiła drwala!');return}game.wood++;game.time=Math.min(30,game.time+0.25);setScore(score+10);game.branches.shift();game.branches.push({y:520,side:Math.random()<.48?-1:1});game.branches.forEach(x=>x.y-=58);game.side=side;game.flash=.12;beep(240,.07);if(game.wood>=45)endGame('Najlepszy drwal w lesie!',true)}
+function render(){switch(current.id){
+case'space':bg('#171b4b','#070b20');game.stars.forEach(s=>rect(s.x,s.y,s.s,s.s,'#bdeeff'));for(let i=0;i<4;i++){ctx.strokeStyle='#344a79';ctx.setLineDash([12,15]);ctx.beginPath();ctx.moveTo(W*(.125+i*.25),0);ctx.lineTo(W*(.125+i*.25),H);ctx.stroke()}ctx.setLineDash([]);game.obs.forEach(o=>drawText(o.type,W*(.25+o.lane*.25),o.y,35,o.type==='💠'?'#54f6e8':'#fff'));ship(W*(.25+game.lane*.25),445);drawText('DISTANS: '+Math.floor(score)+' M',400,40,24,'#54f6e8');break;
+case'timber':bg('#173e35','#091b20');rect(0,0,800,520,'#143b2e');for(let i=0;i<14;i++){circle((i*71+frame*.2)%850,100+(i%4)*80,22,'#245d42')}rect(370,0,60,520,'#9b6338');for(let i=0;i<9;i++){let b=game.branches[i];if(b&&b.side){rect(b.side<0?320:420,b.y,60,13,'#c18a4d');rect(b.side<0?320:465,b.y-8,15,28,'#6a422c')}}drawText('🪓',game.side<0?330:470,430,54);drawText('🌲',400,95,65);drawText('CZAS '+Math.ceil(game.time),400,38,27,'#ffe66d');drawText('CIĘCIA '+game.wood,400,75,22);break;
+case'soccer':case'hockey':bg(current.id==='soccer'?'#17633c':'#d5efff',current.id==='soccer'?'#0c382c':'#83c8e8');if(current.id==='soccer'){rect(100,75,600,160,'#328d4e');ctx.strokeStyle='#e8f8d7';ctx.lineWidth=5;ctx.strokeRect(240,75,320,150);ctx.strokeRect(320,75,160,70);drawText('🥅',400,195,100);drawText('🧤',game.keeper,205,45);drawText('⚽',game.ball.x,game.ball.y,36);drawText('GOLE '+game.goals+' / 5',400,40,25,'#fff')}else{rect(35,45,730,420,'#d7f4ff');ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.strokeRect(235,55,330,150);ctx.beginPath();ctx.arc(400,265,90,0,7);ctx.stroke();drawText('🥅',400,195,100);drawText('🧤',game.keeper,205,45);drawText('🏒',game.ball.x,game.ball.y,40);drawText('GOLE '+game.goals+' / 5',400,40,25,'#193b60')}if(game.phase==='aim')drawText('WYBIERZ MIEJSCE STRZAŁU',400,490,24,current.id==='soccer'?'#fff':'#173a57');else if(game.phase==='result')drawText('KLIKNIJ, ABY NASTĘPNY STRZAŁ',400,490,22);break;
+case'breakout':bg('#11183e','#090b20');game.bricks.forEach(b=>{if(b.on){rect(b.x,b.y,b.w,b.h,b.color);rect(b.x+3,b.y+3,b.w-6,4,'#ffffff66')}});rect(game.paddle,485,150,15,'#54f6e8');circle(game.ball.x,game.ball.y,9,'#ffe66d');drawText('BREAK THE BRICKS',400,35,25,'#ff4fa3');break;
+case'snake':bg('#071c27','#061018');for(let x=0;x<20;x++)for(let y=0;y<13;y++){ctx.strokeStyle='#1b3d42';ctx.strokeRect(x*40,y*40,40,40)}game.snake.forEach((s,i)=>rect(s.x*40+2,s.y*40+2,36,36,i?'#23ad87':'#75ffb5'));drawText('◆',(game.food.x+.5)*40,(game.food.y+.75)*40,27,'#ff4fa3');drawText('NEON SNAKE',400,35,24,'#54f6e8');break;
+case'memory':bg('#1b1234','#090b20');let colors=['#ff4fa3','#54f6e8','#ffe66d','#a77bff'];for(let i=0;i<4;i++){let x=160+(i%2)*250,y=95+Math.floor(i/2)*185;rect(x,y,220,150,game.flash===i?'#fff':colors[i]);rect(x+9,y+9,202,132,'#ffffff22');drawText(['★','◆','●','▲'][i],x+110,y+95,65,'#201638')}drawText('POZIOM '+(game.level+1)+' / 8',400,40,28);drawText(game.showing?'ZAPAMIĘTAJ!':'POWTÓRZ SEKWENCJĘ',400,480,25,'#fff');break;
+case'fishing':bg('#124d76','#071d3a');for(let y=220;y<520;y+=28){ctx.strokeStyle='#4ac7d4aa';ctx.beginPath();ctx.moveTo(0,y+Math.sin(frame*.03+y)*7);ctx.lineTo(800,y+Math.sin(frame*.03+y+2)*7);ctx.stroke()}rect(0,0,800,205,'#24476c');drawText('🎣',400,115,75);drawText('🐟',game.fishX,340,43);rect(game.zoneX-game.zoneW/2,420,game.zoneW,18,'#ffe66d');rect(game.bar-7,400,14,55,'#ff4fa3');drawText('RYBY '+Math.floor(score/100)+' / 7',400,40,27);drawText(game.phase==='reel'?'TRZYMAJ W STREFIE!':'NACIŚNIJ AKCJA, ABY ZARZUCIĆ',400,485,24);break;
+case'archery':bg('#35234d','#11102b');rect(0,400,800,120,'#244b37');for(let r=3;r>=0;r--){circle(game.targetX,game.targetY,65-r*15,['#f5e8ce','#ff4fa3','#f5e8ce','#ffe66d'][r])}circle(game.targetX,game.targetY,8,'#171027');drawText('STRZAŁY: '+game.shots,400,40,27,'#54f6e8');game.arrows.forEach(a=>{ctx.strokeStyle='#ffe6a0';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x-35,a.y+12);ctx.stroke()});drawText('TRAF W ŚRODEK!',400,490,25);break;
+case'racer':bg('#25233b','#101020');rect(140,0,520,520,'#333346');rect(385,0,30,520,'#e9dfba');for(let y=-80;y<560;y+=80){rect(310,y+game.road,12,42,'#e9dfba');rect(478,y+game.road,12,42,'#e9dfba')}for(let i=0;i<3;i++)rect(140+i*173,0,3,520,'#77778c');game.obs.forEach(o=>drawText(o.kind==='fuel'?'⛽':'🚙',W*(.25+o.lane*.25),o.y,45));drawText('🏎️',W*(.25+game.lane*.25),435,48);drawText('CZAS '+Math.ceil(game.time),400,40,25,'#ffe66d');break;
+}}
+function ship(x,y){ctx.save();ctx.translate(x,y);ctx.shadowColor='#54f6e8';ctx.shadowBlur=18;ctx.fillStyle='#54f6e8';ctx.beginPath();ctx.moveTo(0,-29);ctx.lineTo(23,23);ctx.lineTo(0,13);ctx.lineTo(-23,23);ctx.closePath();ctx.fill();ctx.fillStyle='#ff4fa3';ctx.fillRect(-5,17,10,15+Math.random()*10);ctx.restore()}
+function actionAt(x,y){if(state!=='playing')return;let g=game;switch(current.id){
+case'space':let l=Math.max(0,Math.min(2,Math.floor(x/(W/3))));g.lane=l;break;
+case'timber':timberHit(x<W/2?-1:1);break;
+case'soccer':case'hockey':
+ if(g.phase==='aim'){g.aim=Math.max(100,Math.min(700,x));g.phase='flight';g.kick=0;g.ball={x:400,y:current.id==='soccer'?435:430};beep(300)}
+ else if(g.phase==='result'){if(g.goals>=5){endGame('Mistrzowska skuteczność!',true);return}if((current.id==='soccer'?7-g.shots:8-g.pucks)<=0){endGame('Koniec prób.');return}g.phase='aim';g.ball={x:400,y:current.id==='soccer'?435:430}}
+ break;
+case'fishing':if(g.phase==='wait'){g.phase='reel';g.timer=0;g.bar=400;beep(380)}else{g.phase='wait';g.catch=0}break;
+case'archery':if(g.shots<=0)return;let dx=x-g.targetX,dy=y-g.targetY,dist=Math.hypot(dx,dy);let pts=dist<12?10:dist<28?7:dist<48?4:0;setScore(score+pts);g.arrows.push({x:400,y:430,tx:x,ty:y,life:1.3});g.shots--;beep(pts?700:180);if(g.shots===0)setTimeout(()=>{if(state==='playing')endGame(score>=50?'Perfekcyjny turniej!':'Koniec strzałów.',score>=50)},900);break;
+case'memory':if(g.showing)return;let col=x<400?0:1,row=y<260?0:1,idx=row*2+col;if(idx===g.seq[g.idx]){g.idx++;beep(450+idx*100);if(g.idx===g.seq.length){g.level++;setScore(g.level*100);if(g.level>=8){endGame('Pamięć absolutna!',true)}else{g.seq.push(Math.floor(Math.random()*4));g.idx=0;g.showing=true;g.wait=g.seq.length;g.flash=0;g.flashUntil=performance.now()+450}}}else{beep(100,.2);endGame('Sekwencja pomylona.')}break;
+}}
+function memoryNext(){let g=game;g.seq=[Math.floor(Math.random()*4)];g.idx=0;g.level=0;g.showing=true;g.flash=0;g.wait=g.seq.length;g.flashUntil=performance.now()+550}
+function setDir(k){if(state!=='playing')return;switch(current.id){case'space':case'racer':if(k==='left')keys.left=true;if(k==='right')keys.right=true;break;case'timber':if(k==='left'||k==='right')keys[k]=true;break;case'breakout':if(k==='left'||k==='right')keys[k]=true;break;case'snake':let map={left:{x:-1,y:0},right:{x:1,y:0},up:{x:0,y:-1},down:{x:0,y:1}};if(map[k]&&!(map[k].x===-game.dir.x&&map[k].y===-game.dir.y))game.next=map[k];break;case'fishing':if(k==='action')actionAt(400,400);break;}}
+$('start').onclick=()=>{beep(520);reset()};$('retry').onclick=()=>reset();$('endBack').onclick=$('back').onclick=()=>{state='menu';cancelAnimationFrame(raf);clearInterval(loadTimer);$('gameview').style.display='none'};
+$('pause').onclick=()=>{if(state==='playing'){state='paused';show('paused');cancelAnimationFrame(raf)}};$('resume').onclick=()=>{hide('paused');state='playing';last=performance.now();raf=requestAnimationFrame(loop)};$('quit').onclick=$('endBack').onclick;
+$('mobileControls').querySelectorAll('button').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='action')actionAt(400,400);else setDir(k)})});
+canvas.addEventListener('pointerdown',e=>{let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;pointer={x,y,down:true};if(current?.id==='timber')actionAt(x,y);else if(['soccer','hockey','archery','memory'].includes(current?.id))actionAt(x,y);else if(current?.id==='fishing')actionAt(x,y);else if(current?.id==='space')actionAt(x,y)});
+canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width; if(state==='playing'&&current?.id==='breakout')game.paddle=Math.max(0,Math.min(650,x-75));if(state==='playing'&&current?.id==='hockey'&&game.phase==='aim')game.aim=x});
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();if(k==='arrowleft'||k==='a')setDir('left');if(k==='arrowright'||k==='d')setDir('right');if(k==='arrowup'||k==='w')setDir('up');if(k==='arrowdown'||k==='s')setDir('down');if(k===' '||k==='enter'){if(current?.id==='fishing')actionAt(400,400);else if(current?.id==='timber')actionAt(400,400)}if(k==='escape'&&state==='playing')$('pause').click()});
+addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false});
+})();
+</script>
+</body>
+</html>
